@@ -1,5 +1,110 @@
 * The basic idea of our text adventure is a chase. The Leds chase back and forth and you have to stop the chase on the white led, if you stop the chase you escape if you miss and stop on a red led you are captured but get another chance to run in the chase.
 
+This is the code:
+
+#include <LiquidCrystal.h>
+
+LiquidCrystal lcd(32, 30, 28, 26, 24, 22);
+
+
+byte ledPin[] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
+int ledDelay =350;
+int direction = 1;
+int currentLED = 0;
+int switchPin = 13;
+int val;
+unsigned long changeTime;
+int toggleState = 0;
+
+int cLed = 0;
+
+boolean pressing = false;
+
+void setup() {
+  for (int x = 0; x < 11; x++) {
+    pinMode (ledPin[x], OUTPUT);
+  }
+  changeTime = millis();
+  pinMode(switchPin, INPUT);
+
+  Serial.begin(9600);
+
+  lcd.begin(16, 2);
+}
+
+void loop() {
+  lcd.setCursor(0, 1);
+  for (int positionCounter1 = 0; positionCounter1 < 26; positionCounter1++)
+  if ((millis() - changeTime) > ledDelay) {
+    cLed = changeLED();
+    Serial.println(cLed);
+    changeTime = millis();
+
+//    val = digitalRead(switchPin);
+//    if (val == LOW) {
+//      digitalWrite(ledPin, HIGH);
+//    }
+//    if (val == HIGH) {
+//      digitalWrite(ledPin, LOW);
+//      direction = 0;
+//    }
+  }
+
+  toggleState = digitalRead(switchPin);
+
+  if (toggleState == LOW) {
+    pressing = true;
+  }
+
+  if (toggleState == HIGH && pressing == true) {
+    pressing = false;
+    if (cLed == 5){
+      lcd.clear();
+      lcd.print("you win");
+      // 
+      ledDelay = ledDelay - 50; 
+      Serial.println(ledDelay);  
+    }else{
+      lcd.clear();
+      lcd.print("you lose");  
+      //
+    }
+        if (ledDelay == 0){
+          lcd.clear();
+   lcd.print("Chill, you're");
+   lcd.setCursor(1, 1);
+   lcd.print("the fucking man");
+ledDelay = 0;
+delay(5000);
+ledDelay = 350;
+lcd.clear();
+    
+    }
+    }
+   
+  }
+
+
+
+
+int changeLED() {
+  for (int x = 0; x < 11; x++) {
+    digitalWrite(ledPin[x], LOW);
+  }
+  digitalWrite(ledPin[currentLED], HIGH);
+  currentLED += direction;
+
+  if (currentLED == 11) {
+    direction = -1;
+  }
+  if (currentLED == 0) {
+    direction = 1;
+  }
+  return currentLED;
+
+}
+
+
 
 
 
